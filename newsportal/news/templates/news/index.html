@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h1>{{ title }}</h1>
+<ul>
+    {% for new in posts %}
+    {% if new.is_published %}
+    <li>
+        <div class="article-panel">
+            <p class="first">Category: {{new.category}}</p>
+            <p class="last">Date: {{new.time_updated|date:"d-m-Y H:i:s"}}</p>
+        </div>
+        <h2>{{ new.title }}</h2>
+        {{ new.content|linebreaks|truncatewords:48 }}
+        <p><a href="{{ new.get_absolute_url }}">{{ new.get_absolute_url }}</a></p>
+    </li>
+    {% endif %}
+    {% endfor %}
+</ul>
+
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends 'news/base.html' %}
+
+{% block title %}Оформлення порталу — Адмін-панель{% endblock %}
+
+{% block content %}
+<h1>Зміна оформлення проєкту</h1>
+{% include 'news/admin/nav.html' %}
+
+<div class="card" style="max-width: 520px;">
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn-primary">Зберегти стилі</button>
+    </form>
+</div>
+{% endblock %}

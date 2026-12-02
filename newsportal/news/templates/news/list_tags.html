@@ -1,0 +1,12 @@
+{% if tags %}
+    <p>TAGS:</p>
+
+    <ul>
+        {% for tag in tags %}
+
+            <li><a href="{{ tag.get_absolute_url }}">{{ tag.tag }}</a></li>
+
+        {% endfor %}
+    </ul>
+
+{% endif %}

@@ -1,0 +1,17 @@
+{% extends 'news/base.html' %}
+
+{% block title %}Вхід — Портал новин міста{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 460px; margin: 24px auto;">
+    <h1 style="margin-top: 0;">Вхід до порталу</h1>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn-primary">Увійти</button>
+    </form>
+    <p class="meta" style="margin-top: 14px;">
+        Немає акаунту? <a href="{% url 'register' %}">Зареєструватися</a>
+    </p>
+</div>
+{% endblock %}

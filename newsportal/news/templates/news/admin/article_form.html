@@ -1,0 +1,17 @@
+{% extends 'news/base.html' %}
+
+{% block title %}{{ title }} — Адмін-панель{% endblock %}
+
+{% block content %}
+<h1>{{ title }}</h1>
+{% include 'news/admin/nav.html' %}
+
+<div class="card">
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn-primary">Зберегти</button>
+        <a href="{% url 'admin_articles' %}" style="margin-left: 10px;">Скасувати</a>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,113 @@
+{% extends 'news/base.html' %}
+
+{% block title %}Новини та статті — Портал новин міста{% endblock %}
+
+{% block content %}
+<h1>Новини та статті міста</h1>
+
+<form method="get" class="card">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px;">
+        <div class="field">
+            <label for="id_q">Пошук за словами</label>
+            <input id="id_q" type="text" name="q" value="{{ query }}" placeholder="Наприклад: шляхи">
+        </div>
+
+        <div class="field">
+            <label for="id_sort">Сортування</label>
+            <select id="id_sort" name="sort">
+                <option value="date" {% if sort_by == 'date' %}selected{% endif %}>За датою (новіші спочатку)</option>
+                <option value="date_asc" {% if sort_by == 'date_asc' %}selected{% endif %}>За датою (старіші спочатку)</option>
+                <option value="author" {% if sort_by == 'author' %}selected{% endif %}>За автором (А–Я)</option>
+                <option value="tag" {% if sort_by == 'tag' %}selected{% endif %}>За тегами</option>
+            </select>
+        </div>
+
+        <div class="field">
+            <label for="id_author">Автор</label>
+            <select id="id_author" name="author">
+                <option value="">Усі автори</option>
+                {% for author in authors %}
+                    <option value="{{ author.username }}" {% if selected_author == author.username %}selected{% endif %}>
+                        {{ author.get_full_name|default:author.username }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="field">
+            <label for="id_tag">Тег</label>
+            <select id="id_tag" name="tag">
+                <option value="">Усі теги</option>
+                {% for tag in tags %}
+                    <option value="{{ tag.slug }}" {% if selected_tag == tag.slug %}selected{% endif %}>
+                        #{{ tag.name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+    </div>
+
+    <div style="display: flex; gap: 10px; align-items: center;">
+        <button type="submit" class="btn-primary">Застосувати</button>
+        <a href="{% url 'article_list' %}">Скинути фільтри</a>
+    </div>
+</form>
+
+{% if articles %}
+    {% for article in articles %}
+        <article class="card">
+            <h2 style="margin-top: 0;">
+                <a href="{% url 'article_detail' article.pk %}" style="text-decoration: none;">
+                    {{ article.title }}
+                </a>
+            </h2>
+
+            <div class="meta" style="margin-bottom: 10px;">
+                Автор: <strong>{{ article.author.get_full_name|default:article.author.username }}</strong> |
+                Дата публікації: {{ article.created_at|date:"d.m.Y H:i" }} |
+                Переглядів: {{ article.views_count }}
+            </div>
+
+            <div style="margin-bottom: 10px;">
+                {% for tag in article.tags.all %}
+                    <a href="?tag={{ tag.slug }}" class="badge">#{{ tag.name }}</a>
+                {% empty %}
+                    <span class="meta">Без тегів</span>
+                {% endfor %}
+            </div>
+
+            <p>
+                {% if user.is_authenticated %}
+                    {{ article.content|truncatewords:45 }}
+                {% else %}
+                    {{ article.content|truncatewords:25 }}
+                    <span class="meta"> — увійдіть, щоб прочитати повний матеріал.</span>
+                {% endif %}
+            </p>
+
+            <div style="display: flex; gap: 10px; align-items: center;">
+                <a href="{% url 'article_detail' article.pk %}" class="btn-primary" style="padding: 6px 12px; border-radius: 6px; text-decoration: none; font-size: 0.9em;">
+                    Читати далі
+                </a>
+
+                {% if user.is_authenticated %}
+                    <form action="{% url 'toggle_bookmark' article.pk %}" method="post" class="inline-form">
+                        {% csrf_token %}
+                        <button type="submit">
+                            {% if article.pk in bookmarked_ids %}
+                                Прибрати зі збережених
+                            {% else %}
+                                Зберегти для читання
+                            {% endif %}
+                        </button>
+                    </form>
+                {% endif %}
+            </div>
+        </article>
+    {% endfor %}
+{% else %}
+    <div class="card">
+        <p>За заданими параметрами матеріалів не знайдено.</p>
+    </div>
+{% endif %}
+{% endblock %}

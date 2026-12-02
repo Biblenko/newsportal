@@ -1,0 +1,101 @@
+{% extends 'news/base.html' %}
+
+{% block title %}Статистика порталу — Адмін-панель{% endblock %}
+
+{% block content %}
+<h1>Панель адміністратора — Статистика та рейтинги</h1>
+{% include 'news/admin/nav.html' %}
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 20px;">
+    <div class="card">
+        <div class="meta">Усього матеріалів</div>
+        <div style="font-size: 1.6em; font-weight: 700;">{{ articles_count }}</div>
+    </div>
+    <div class="card">
+        <div class="meta">Користувачів</div>
+        <div style="font-size: 1.6em; font-weight: 700;">{{ users_count }}</div>
+    </div>
+    <div class="card">
+        <div class="meta">Коментарів</div>
+        <div style="font-size: 1.6em; font-weight: 700;">{{ comments_count }}</div>
+    </div>
+</div>
+
+<div class="card">
+    <h2>Рейтинг статей за кількістю переглядів</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Назва матеріалу</th>
+                <th>Автор</th>
+                <th>Переглядів</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for art in top_by_views %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td><a href="{% url 'article_detail' art.pk %}">{{ art.title }}</a></td>
+                    <td>{{ art.author.username }}</td>
+                    <td><strong>{{ art.views_count }}</strong></td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="4">Даних немає</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="card">
+    <h2>Рейтинг статей за кількістю коментарів</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Назва матеріалу</th>
+                <th>Автор</th>
+                <th>Коментарів</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for art in top_by_comments %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td><a href="{% url 'article_detail' art.pk %}">{{ art.title }}</a></td>
+                    <td>{{ art.author.username }}</td>
+                    <td><strong>{{ art.comments_total }}</strong></td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="4">Даних немає</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="card">
+    <h2>Рейтинг статей за кількістю збережень для читання</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Назва матеріалу</th>
+                <th>Автор</th>
+                <th>Збережень</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for art in top_by_bookmarks %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td><a href="{% url 'article_detail' art.pk %}">{{ art.title }}</a></td>
+                    <td>{{ art.author.username }}</td>
+                    <td><strong>{{ art.bookmarks_total }}</strong></td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="4">Даних немає</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% load static %}
+{% load custom_tags %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ title }}</title>
+    <link type="text/css" href="{% static 'news/css/styles.css' %}" rel="stylesheet">
+</head>
+<body>
+    <ul>
+        {% for m in menu %}
+            {% if m.url_name %}
+            <li><a href="{% url m.url_name %}">{{ m.title }}</a></li>
+            {% endif %}
+        {% endfor %}
+    </ul>
+
+    <li>{% show_all_tags %}</li>
+
+    <ul>
+        {% show_categories category_select %}
+    </ul>
+
+{% block content %}{% endblock %}
+
+    <footer>
+        <li>© Danilo Biblenko 2026</li>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,85 @@
+{% extends 'news/base.html' %}
+
+{% block title %}{{ article.title }} — Портал новин міста{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 12px;">
+    <a href="{% url 'article_list' %}">← Назад до списку матеріалів</a>
+</div>
+
+<article class="card">
+    <h1 style="margin-top: 0;">{{ article.title }}</h1>
+
+    <div class="meta" style="margin-bottom: 12px;">
+        Автор: <strong>{{ article.author.get_full_name|default:article.author.username }}</strong> |
+        Дата публікації: {{ article.created_at|date:"d.m.Y H:i" }} |
+        Переглядів: {{ article.views_count }}
+        {% if article.source_url %}
+            | <a href="{{ article.source_url }}" target="_blank" rel="noopener noreferrer">Джерело</a>
+        {% endif %}
+    </div>
+
+    <div style="margin-bottom: 14px;">
+        {% for tag in article.tags.all %}
+            <a href="{% url 'article_list' %}?tag={{ tag.slug }}" class="badge">#{{ tag.name }}</a>
+        {% endfor %}
+    </div>
+
+    {% if user.is_authenticated %}
+        <div style="white-space: pre-line; margin-bottom: 18px;">{{ article.content }}</div>
+
+        <form action="{% url 'toggle_bookmark' article.pk %}" method="post" class="inline-form">
+            {% csrf_token %}
+            <button type="submit" class="btn-primary">
+                {% if is_bookmarked %}
+                    У збережених (прибрати)
+                {% else %}
+                    Зберегти для подальшого читання
+                {% endif %}
+            </button>
+        </form>
+    {% else %}
+        <p style="white-space: pre-line;">{{ article.content|truncatewords:35 }}</p>
+        <div class="card" style="margin-top: 14px;">
+            <strong>Повний текст матеріалу доступний після авторизації.</strong>
+            <div style="margin-top: 8px;">
+                <a href="{% url 'login' %}?next={{ request.path }}" class="btn-primary" style="padding: 6px 12px; border-radius: 6px; text-decoration: none; font-size: 0.9em;">
+                    Увійти за логіном та паролем
+                </a>
+                <a href="{% url 'register' %}" style="margin-left: 10px;">Зареєструватися</a>
+            </div>
+        </div>
+    {% endif %}
+</article>
+
+<section class="card">
+    <h3>Коментарі ({{ article.comments.count }})</h3>
+
+    {% if user.is_authenticated %}
+        <form method="post" style="margin-bottom: 20px;">
+            {% csrf_token %}
+            {{ comment_form.as_p }}
+            <button type="submit" class="btn-primary">Залишити коментар</button>
+        </form>
+    {% else %}
+        <p class="meta">Увійдіть у свій акаунт, щоб залишати коментарі.</p>
+    {% endif %}
+
+    {% for comment in article.comments.all %}
+        <div style="border-top: 1px solid var(--border-color); padding: 10px 0;">
+            <div class="meta">
+                <strong>{{ comment.author.username }}</strong> • {{ comment.created_at|date:"d.m.Y H:i" }}
+                {% if is_portal_admin %}
+                    <form action="{% url 'admin_comment_delete' comment.pk %}" method="post" class="inline-form" style="float: right;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn-danger" onclick="return confirm('Видалити коментар?')">Видалити</button>
+                    </form>
+                {% endif %}
+            </div>
+            <div style="margin-top: 6px; white-space: pre-line;">{{ comment.text }}</div>
+        </div>
+    {% empty %}
+        <p class="meta">Коментарів поки немає.</p>
+    {% endfor %}
+</section>
+{% endblock %}

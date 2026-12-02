@@ -1,0 +1,91 @@
+{% extends 'news/base.html' %}
+
+{% block title %}Керування матеріалами — Адмін-панель{% endblock %}
+
+{% block content %}
+<h1>Керування новинами та статтями</h1>
+{% include 'news/admin/nav.html' %}
+
+<div class="card">
+    <h2 style="margin-top: 0;">Завантажити новини з іншого ресурсу (RSS / Atom)</h2>
+    <form method="post">
+        {% csrf_token %}
+        {{ import_form.as_p }}
+        <button type="submit" name="import_rss" class="btn-primary">Завантажити новини</button>
+    </form>
+</div>
+
+<div class="card">
+    <h2 style="margin-top: 0;">Усі матеріали ({{ articles.count }})</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Назва</th>
+                <th>Автор</th>
+                <th>Дата</th>
+                <th>Теги</th>
+                <th>Дії</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for art in articles %}
+                <tr>
+                    <td>
+                        <a href="{% url 'article_detail' art.pk %}">{{ art.title }}</a>
+                        {% if art.source_url %}
+                            <div class="meta">Джерело: {{ art.source_url }}</div>
+                        {% endif %}
+                    </td>
+                    <td>{{ art.author.username }}</td>
+                    <td>{{ art.created_at|date:"d.m.Y H:i" }}</td>
+                    <td>
+                        {% for tag in art.tags.all %}
+                            <span class="badge">#{{ tag.name }}</span>
+                        {% endfor %}
+                    </td>
+                    <td>
+                        <a href="{% url 'admin_article_edit' art.pk %}">Редагувати</a>
+                        <form action="{% url 'admin_article_delete' art.pk %}" method="post" class="inline-form">
+                            {% csrf_token %}
+                            <button type="submit" class="btn-danger" onclick="return confirm('Видалити матеріал?')">Видалити</button>
+                        </form>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="5">Матеріалів поки немає</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="card">
+    <h2 style="margin-top: 0;">Останні коментарі користувачів</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Автор</th>
+                <th>Матеріал</th>
+                <th>Коментар</th>
+                <th>Дія</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for comment in comments %}
+                <tr>
+                    <td>{{ comment.author.username }}</td>
+                    <td><a href="{% url 'article_detail' comment.article.pk %}">{{ comment.article.title }}</a></td>
+                    <td>{{ comment.text }}</td>
+                    <td>
+                        <form action="{% url 'admin_comment_delete' comment.pk %}" method="post" class="inline-form">
+                            {% csrf_token %}
+                            <button type="submit" class="btn-danger" onclick="return confirm('Видалити коментар?')">Видалити</button>
+                        </form>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="4">Коментарів немає</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

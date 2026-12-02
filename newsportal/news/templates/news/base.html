@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Портал новин міста{% endblock %}</title>
+    <style>
+        :root {
+            --bg-color: {{ site_appearance.background_color }};
+            --text-color: {{ site_appearance.text_color }};
+            --font-size: {{ site_appearance.font_size }}px;
+            --card-bg: rgba(255, 255, 255, 0.06);
+            --border-color: rgba(128, 128, 128, 0.35);
+            --accent: #2563eb;
+            --accent-hover: #1d4ed8;
+            --danger: #dc2626;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-size: var(--font-size);
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            line-height: 1.5;
+        }
+
+        a {
+            color: inherit;
+        }
+
+        .container {
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            border-bottom: 1px solid var(--border-color);
+            background-color: var(--card-bg);
+        }
+
+        .nav-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand {
+            font-size: 1.25em;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .nav-links a, .nav-links button {
+            text-decoration: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            background: transparent;
+            color: inherit;
+            font-size: 0.92em;
+            cursor: pointer;
+        }
+
+        .nav-links a.btn-primary, button.btn-primary {
+            background-color: var(--accent);
+            border-color: var(--accent);
+            color: #ffffff;
+        }
+
+        .nav-links a.btn-primary:hover, button.btn-primary:hover {
+            background-color: var(--accent-hover);
+        }
+
+        button.btn-danger, a.btn-danger {
+            background-color: var(--danger);
+            border-color: var(--danger);
+            color: #ffffff;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 18px;
+            margin-bottom: 16px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 999px;
+            border: 1px solid var(--border-color);
+            font-size: 0.8em;
+            text-decoration: none;
+            margin-right: 6px;
+            margin-bottom: 4px;
+        }
+
+        .messages {
+            margin: 16px 0;
+        }
+
+        .msg {
+            padding: 10px 14px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background-color: var(--card-bg);
+            margin-bottom: 8px;
+        }
+
+        .msg.error {
+            border-color: var(--danger);
+            color: #fca5a5;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            max-width: 100%;
+            padding: 8px 10px;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-size: 0.95em;
+        }
+
+        input[type="checkbox"] {
+            width: auto;
+        }
+
+        input[type="color"] {
+            width: 70px;
+            height: 38px;
+            padding: 2px;
+        }
+
+        .field {
+            margin-bottom: 12px;
+        }
+
+        .field label {
+            display: block;
+            margin-bottom: 4px;
+            font-weight: 600;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        th, td {
+            border-bottom: 1px solid var(--border-color);
+            padding: 8px 10px;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        .inline-form {
+            display: inline-block;
+            margin: 2px;
+        }
+
+        .meta {
+            opacity: 0.8;
+            font-size: 0.88em;
+        }
+    </style>
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+<header>
+    <div class="container nav-bar">
+        <a href="{% url 'article_list' %}" class="brand">Портал новин міста</a>
+
+        <nav class="nav-links">
+            <a href="{% url 'article_list' %}">Усі матеріали</a>
+            {% if user.is_authenticated %}
+                <a href="{% url 'saved_articles' %}">Збережені</a>
+                {% if is_portal_admin %}
+                    <a href="{% url 'admin_dashboard' %}" class="btn-primary">Адмін-панель</a>
+                {% endif %}
+                <span class="meta">@{{ user.username }}</span>
+                <form action="{% url 'logout' %}" method="post" class="inline-form">
+                    {% csrf_token %}
+                    <button type="submit">Вийти</button>
+                </form>
+            {% else %}
+                <a href="{% url 'login' %}" class="btn-primary">Увійти</a>
+                <a href="{% url 'register' %}">Реєстрація</a>
+            {% endif %}
+        </nav>
+    </div>
+</header>
+
+<main class="container">
+    {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+                <div class="msg {{ message.tags }}">{{ message }}</div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+</main>
+</body>
+</html>

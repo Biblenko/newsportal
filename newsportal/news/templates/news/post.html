@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+{% with post.tags.all as tags %}
+{%if tags%}
+<ul class="tag-list">
+    <li>Tags:</li>
+    {% for tag in tags %}
+    <li><a href="{{ tag.get_absolute_url}}">{{ tag.tag }}</a></li>
+    {% endfor %}
+</ul>
+{% endif %}
+{% endwith %}
+
+<h1>{{ title }}</h1>
+
+<p>{{ post.content|linebreaks }}</p>
+
+{% endblock %}

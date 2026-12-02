@@ -1,0 +1,17 @@
+{% extends 'news/base.html' %}
+
+{% block title %}Реєстрація — Портал новин міста{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 480px; margin: 24px auto;">
+    <h1 style="margin-top: 0;">Реєстрація читача</h1>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn-primary">Створити акаунт</button>
+    </form>
+    <p class="meta" style="margin-top: 14px;">
+        Вже зареєстровані? <a href="{% url 'login' %}">Увійти</a>
+    </p>
+</div>
+{% endblock %}

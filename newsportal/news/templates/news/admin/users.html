@@ -1,0 +1,95 @@
+{% extends 'news/base.html' %}
+
+{% block title %}Користувачі та бани — Адмін-панель{% endblock %}
+
+{% block content %}
+<h1>Керування користувачами</h1>
+{% include 'news/admin/nav.html' %}
+
+<div class="card">
+    <h2 style="margin-top: 0;">Додати нового користувача</h2>
+    <form method="post">
+        {% csrf_token %}
+        {{ create_form.as_p }}
+        <button type="submit" name="create_user" class="btn-primary">Створити користувача</button>
+    </form>
+</div>
+
+<div class="card">
+    <h2 style="margin-top: 0;">Список користувачів</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Логін</th>
+                <th>Email</th>
+                <th>Роль</th>
+                <th>Статус бану</th>
+                <th>Дії</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for u in users %}
+                <tr>
+                    <td><strong>{{ u.username }}</strong></td>
+                    <td>{{ u.email }}</td>
+                    <td>
+                        {% if u.is_superuser %}
+                            <span class="badge">Суперкористувач</span>
+                        {% endif %}
+                        {% for g in u.groups.all %}
+                            <span class="badge">{{ g.name }}</span>
+                        {% endfor %}
+                    </td>
+                    <td>
+                        {% if u.profile and u.profile.is_banned %}
+                            {% if u.profile.is_permanently_banned %}
+                                <span style="color: #fca5a5;">Забанений назавжди</span>
+                            {% else %}
+                                <span style="color: #fca5a5;">До {{ u.profile.banned_until|date:"d.m.Y H:i" }}</span>
+                            {% endif %}
+                        {% else %}
+                            Активний
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if u != request.user %}
+                            <form action="{% url 'admin_toggle_admin_role' u.pk %}" method="post" class="inline-form">
+                                {% csrf_token %}
+                                <button type="submit">Роль адміна</button>
+                            </form>
+
+                            <form action="{% url 'admin_user_ban' u.pk 'day' %}" method="post" class="inline-form">
+                                {% csrf_token %}
+                                <button type="submit">Бан 1 день</button>
+                            </form>
+                            <form action="{% url 'admin_user_ban' u.pk 'week' %}" method="post" class="inline-form">
+                                {% csrf_token %}
+                                <button type="submit">Бан тиждень</button>
+                            </form>
+                            <form action="{% url 'admin_user_ban' u.pk 'month' %}" method="post" class="inline-form">
+                                {% csrf_token %}
+                                <button type="submit">Бан місяць</button>
+                            </form>
+                            <form action="{% url 'admin_user_ban' u.pk 'forever' %}" method="post" class="inline-form">
+                                {% csrf_token %}
+                                <button type="submit" class="btn-danger">Бан назавжди</button>
+                            </form>
+                            <form action="{% url 'admin_user_ban' u.pk 'unban' %}" method="post" class="inline-form">
+                                {% csrf_token %}
+                                <button type="submit">Розбанити</button>
+                            </form>
+
+                            <form action="{% url 'admin_user_delete' u.pk %}" method="post" class="inline-form">
+                                {% csrf_token %}
+                                <button type="submit" class="btn-danger" onclick="return confirm('Видалити користувача {{ u.username }}?')">Видалити</button>
+                            </form>
+                        {% else %}
+                            <span class="meta">Поточний адміністратор</span>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
