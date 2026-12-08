@@ -5,13 +5,40 @@
 {% block content %}
 <div class="card" style="max-width: 480px; margin: 24px auto;">
     <h1 style="margin-top: 0;">Реєстрація читача</h1>
-    <form method="post">
+    <p class="meta">Заповніть форму, щоб отримати доступ до повних текстів статей, коментарів і закладок.</p>
+
+    {% if form.non_field_errors %}
+        <div class="msg error">
+            {% for err in form.non_field_errors %}
+                <div>{{ err }}</div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <form method="post" novalidate>
         {% csrf_token %}
-        {{ form.as_p }}
-        <button type="submit" class="btn-primary">Створити акаунт</button>
+
+        {% for field in form %}
+            <div class="field">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}
+                    <div style="color: #fca5a5; font-size: 0.88em; margin-top: 4px;">
+                        {% for error in field.errors %}
+                            <div>• {{ error }}</div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+        {% endfor %}
+
+        <button type="submit" class="btn-primary" style="width: 100%; margin-top: 6px;">
+            Зареєструватися та увійти
+        </button>
     </form>
+
     <p class="meta" style="margin-top: 14px;">
-        Вже зареєстровані? <a href="{% url 'login' %}">Увійти</a>
+        Вже є акаунт? <a href="{% url 'login' %}">Увійти</a>
     </p>
 </div>
 {% endblock %}

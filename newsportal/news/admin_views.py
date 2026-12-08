@@ -65,7 +65,7 @@ def admin_articles(request):
 @portal_admin_required
 def admin_article_create(request):
     if request.method == 'POST':
-        form = ArticleForm(request.POST)
+        form = ArticleForm(request.POST, request.FILES)
         if form.is_valid():
             article = form.save(commit=False)
             article.author = request.user
@@ -82,7 +82,7 @@ def admin_article_create(request):
 def admin_article_edit(request, pk):
     article = get_object_or_404(Article, pk=pk)
     if request.method == 'POST':
-        form = ArticleForm(request.POST, instance=article)
+        form = ArticleForm(request.POST, request.FILES, instance=article)
         if form.is_valid():
             form.save()
             messages.success(request, "Матеріал оновлено.")

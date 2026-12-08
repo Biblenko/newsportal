@@ -36,7 +36,7 @@ menu = [
     },
 ]
 
-
+# Test
 def index(request):
     posts = News.published.all()
 
@@ -100,7 +100,7 @@ def show_tag_postlist(request, tag_slug):
 def page_not_found(request, exception):
     return HttpResponseNotFound(f"<h1>404 {exception}</h1>")
 
-
+#Project
 def article_list(request):
     articles = Article.objects.select_related('author').prefetch_related('tags').all()
 
@@ -210,15 +210,19 @@ def saved_articles(request):
 def register_view(request):
     if request.user.is_authenticated:
         return redirect('article_list')
+
     if request.method == 'POST':
         form = RegisterForm(request.POST)
         if form.is_valid():
             user = form.save()
-            login(request, user)
-            messages.success(request, "Реєстрація успішна! Тепер вам доступні всі матеріали порталу.")
+            login(request, user, backend='django.contrib.auth.backends.ModelBackend')
+            messages.success(request, f"Вітаємо, {user.username}! Акаунт створено.")
             return redirect('article_list')
+        else:
+            messages.error(request, "Не вдалося зареєструватися. Перевірте підказки під полями форми.")
     else:
         form = RegisterForm()
+
     return render(request, 'news/register.html', {'form': form})
 
 

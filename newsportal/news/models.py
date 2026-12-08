@@ -11,6 +11,7 @@ class PublishedManager(models.Manager):
     def get_queryset(self):
         return super().get_queryset().filter(is_published=News.Status.PUBLISHED)
 
+
 class News(models.Model):
     # fields
     slug = models.SlugField(max_length=255, unique=True, db_index=True)
@@ -67,6 +68,7 @@ class TagPost(models.Model):
     def get_absolute_url(self):
         return reverse('tag', kwargs={'tag_slug': self.slug})
 
+
 # Нові моделі для проекту
 class UserProfile(models.Model):
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='profile')
@@ -115,6 +117,12 @@ class Tag(models.Model):
 class Article(models.Model):
     title = models.CharField(max_length=255, verbose_name="Заголовок")
     content = models.TextField(verbose_name="Текст статті")
+    image = models.ImageField(
+        upload_to='articles/%Y/%m/',
+        blank=True,
+        null=True,
+        verbose_name="Зображення"
+    )
     author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='articles', verbose_name="Автор")
     created_at = models.DateTimeField(default=timezone.now, verbose_name="Дата публікації")
     tags = models.ManyToManyField(Tag, blank=True, related_name='articles', verbose_name="Теги")
@@ -159,7 +167,7 @@ class SiteAppearance(models.Model):
     font_size = models.PositiveIntegerField(default=16, verbose_name="Розмір шрифту (px)")
 
     def save(self, *args, **kwargs):
-        # Гарантуємо, що в базі завжди буде лише один запис налаштувань (id=1)
+        # Це для того щоб в базі завжди буде лише один запис налаштувань
         self.pk = 1
         super().save(*args, **kwargs)
 

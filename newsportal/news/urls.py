@@ -5,7 +5,7 @@ from news import converters, views, admin_views
 register_converter(converters.FourDigitYearConverter, 'yyyy')
 
 urlpatterns = [
-    # Tecтова, моя
+    # Tecтова
     # path('', views.index, name='index'),
     # path('about/', views.about, name='about'),
     # path('post/<slug:post_slug>/', views.show_post, name='post'),

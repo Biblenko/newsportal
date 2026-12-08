@@ -55,53 +55,63 @@
 
 {% if articles %}
     {% for article in articles %}
-        <article class="card">
-            <h2 style="margin-top: 0;">
-                <a href="{% url 'article_detail' article.pk %}" style="text-decoration: none;">
-                    {{ article.title }}
+        <article class="card" style="display: flex; gap: 18px; align-items: flex-start; flex-wrap: wrap;">
+            {% if article.image %}
+                <a href="{% url 'article_detail' article.pk %}" style="flex: 0 0 240px; max-width: 100%;">
+                    <img src="{{ article.image.url }}"
+                         alt="{{ article.title }}"
+                         style="width: 100%; height: 165px; object-fit: cover; border-radius: 8px; display: block;">
                 </a>
-            </h2>
+            {% endif %}
 
-            <div class="meta" style="margin-bottom: 10px;">
-                Автор: <strong>{{ article.author.get_full_name|default:article.author.username }}</strong> |
-                Дата публікації: {{ article.created_at|date:"d.m.Y H:i" }} |
-                Переглядів: {{ article.views_count }}
-            </div>
+            <div style="flex: 1 1 320px;">
+                <h2 style="margin-top: 0;">
+                    <a href="{% url 'article_detail' article.pk %}" style="text-decoration: none;">
+                        {{ article.title }}
+                    </a>
+                </h2>
 
-            <div style="margin-bottom: 10px;">
-                {% for tag in article.tags.all %}
-                    <a href="?tag={{ tag.slug }}" class="badge">#{{ tag.name }}</a>
-                {% empty %}
-                    <span class="meta">Без тегів</span>
-                {% endfor %}
-            </div>
+                <div class="meta" style="margin-bottom: 10px;">
+                    Автор: <strong>{{ article.author.get_full_name|default:article.author.username }}</strong> |
+                    Дата публікації: {{ article.created_at|date:"d.m.Y H:i" }} |
+                    Переглядів: {{ article.views_count }}
+                </div>
 
-            <p>
-                {% if user.is_authenticated %}
-                    {{ article.content|truncatewords:45 }}
-                {% else %}
-                    {{ article.content|truncatewords:25 }}
-                    <span class="meta"> — увійдіть, щоб прочитати повний матеріал.</span>
-                {% endif %}
-            </p>
+                <div style="margin-bottom: 10px;">
+                    {% for tag in article.tags.all %}
+                        <a href="?tag={{ tag.slug }}" class="badge">#{{ tag.name }}</a>
+                    {% empty %}
+                        <span class="meta">Без тегів</span>
+                    {% endfor %}
+                </div>
 
-            <div style="display: flex; gap: 10px; align-items: center;">
-                <a href="{% url 'article_detail' article.pk %}" class="btn-primary" style="padding: 6px 12px; border-radius: 6px; text-decoration: none; font-size: 0.9em;">
-                    Читати далі
-                </a>
+                <p>
+                    {% if user.is_authenticated %}
+                        {{ article.content|truncatewords:45 }}
+                    {% else %}
+                        {{ article.content|truncatewords:25 }}
+                        <span class="meta"> — увійдіть, щоб прочитати повний матеріал.</span>
+                    {% endif %}
+                </p>
 
-                {% if user.is_authenticated %}
-                    <form action="{% url 'toggle_bookmark' article.pk %}" method="post" class="inline-form">
-                        {% csrf_token %}
-                        <button type="submit">
-                            {% if article.pk in bookmarked_ids %}
-                                Прибрати зі збережених
-                            {% else %}
-                                Зберегти для читання
-                            {% endif %}
-                        </button>
-                    </form>
-                {% endif %}
+                <div style="display: flex; gap: 10px; align-items: center;">
+                    <a href="{% url 'article_detail' article.pk %}" class="btn-primary" style="padding: 6px 12px; border-radius: 6px; text-decoration: none; font-size: 0.9em;">
+                        Читати далі
+                    </a>
+
+                    {% if user.is_authenticated %}
+                        <form action="{% url 'toggle_bookmark' article.pk %}" method="post" class="inline-form">
+                            {% csrf_token %}
+                            <button type="submit">
+                                {% if article.pk in bookmarked_ids %}
+                                    Прибрати зі збережених
+                                {% else %}
+                                    Зберегти для читання
+                                {% endif %}
+                            </button>
+                        </form>
+                    {% endif %}
+                </div>
             </div>
         </article>
     {% endfor %}

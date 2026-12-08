@@ -4,13 +4,55 @@ from django.contrib.auth.forms import UserCreationForm
 from .models import Article, Comment, Tag, SiteAppearance
 
 
-class RegisterForm(UserCreationForm):
-    email = forms.EmailField(required=True, label="Email")
+class RegisterForm(forms.Form):
+    username = forms.CharField(
+        max_length=150,
+        label="Логин",
+        widget=forms.TextInput(attrs={'placeholder': 'Придумайте логин (например, ivan_kyiv)'})
+    )
+    email = forms.EmailField(
+        required=False,
+        label="Email (необов'язково)",
+        widget=forms.EmailInput(attrs={'placeholder': 'name@example.com'})
+    )
+    password1 = forms.CharField(
+        label="Пароль",
+        widget=forms.PasswordInput(attrs={'placeholder': 'Мінімум 6 символів'})
+    )
+    password2 = forms.CharField(
+        label="Повторіть пароль",
+        widget=forms.PasswordInput(attrs={'placeholder': 'Введіть пароль ще раз'})
+    )
 
-    class Meta:
-        model = User
-        fields = ('username', 'email', 'first_name', 'last_name')
+    def clean_username(self):
+        username = self.cleaned_data['username'].strip()
+        if not username:
+            raise forms.ValidationError("Введіть логін.")
+        if User.objects.filter(username__iexact=username).exists():
+            raise forms.ValidationError("Користувач із таким логіном уже існує.")
+        return username
 
+    def clean_password1(self):
+        password1 = self.cleaned_data.get('password1') or ''
+        if len(password1) < 6:
+            raise forms.ValidationError("Пароль має містити щонайменше 6 символів.")
+        return password1
+
+    def clean(self):
+        cleaned_data = super().clean()
+        p1 = cleaned_data.get('password1')
+        p2 = cleaned_data.get('password2')
+        if p1 and p2 and p1 != p2:
+            self.add_error('password2', "Паролі не збігаються.")
+        return cleaned_data
+
+    def save(self):
+        user = User.objects.create_user(
+            username=self.cleaned_data['username'],
+            email=self.cleaned_data.get('email') or '',
+            password=self.cleaned_data['password1'],
+        )
+        return user
 
 class ArticleForm(forms.ModelForm):
     new_tags = forms.CharField(
@@ -21,7 +63,7 @@ class ArticleForm(forms.ModelForm):
 
     class Meta:
         model = Article
-        fields = ['title', 'content', 'tags', 'source_url']
+        fields = ['title', 'image', 'content', 'tags', 'source_url']
         widgets = {
             'content': forms.Textarea(attrs={'rows': 8}),
             'tags': forms.CheckboxSelectMultiple(),
